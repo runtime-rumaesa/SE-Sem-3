@@ -1,0 +1,322 @@
+task 1:
+INCLUDE Irvine32.inc
+
+.data
+    arr  WORD 45, 14, 10, 230, 147, 123, 546, 72, 91, 10
+    arr2 WORD 10 DUP (?)
+
+.code
+main PROC
+    mov esi, OFFSET arr
+    mov ecx, LENGTHOF arr
+    mov edi, OFFSET arr2
+
+L1:
+    mov bx, [esi]
+    push bx
+    pop [edi]
+    add esi, 2
+    add edi, 2
+    loop L1
+
+    exit
+main ENDP
+END main
+=========================================================
+task 2:
+INCLUDE Irvine32.inc
+
+.data
+    num1 WORD 15
+    num2 WORD 25
+    num3 WORD 30
+    msg1 BYTE "Initial Numbers: ", 0
+    msg3 BYTE "Final Sum after PUSH & POP: ", 0
+    space BYTE " ", 0
+
+.code
+main PROC
+    call Crlf
+    mov edx, OFFSET msg1
+    call WriteString
+    call Crlf
+
+    movzx eax, num1
+    call WriteDec
+    mov edx, OFFSET space
+    call WriteString
+
+    movzx eax, num2
+    call WriteDec
+    mov edx, OFFSET space
+    call WriteString
+
+    movzx eax, num3
+    call WriteDec
+    call Crlf
+
+    ; Push all numbers to stack
+    push num1
+    push num2
+    push num3
+
+    ; Pop and sum them
+    pop bx
+    pop ax
+    add ax, bx
+    pop bx
+    add ax, bx
+
+    call Crlf
+    mov edx, OFFSET msg3
+    call WriteString
+    movzx eax, ax
+    call WriteDec
+    call Crlf
+
+    exit
+main ENDP
+END main
+
+==========================================================
+task 3:
+INCLUDE Irvine32.inc
+.data
+    arr word 54, 12, 41, 23, 10
+    arr2 word 10, 21, 45, 11, 32
+
+.code
+sumP PROC
+    call sum1
+    call sum2
+    add ax, bx
+    call WriteInt
+    ret
+sumP ENDP
+
+sum1 PROC
+    mov eax, 0
+    mov esi, OFFSET arr
+    mov ecx, LENGTHOF arr
+
+l1:
+    add ax, [esi]
+    add esi, 2
+    loop l1
+    ret
+sum1 ENDP
+
+sum2 PROC
+    mov ebx, 0
+    mov esi, OFFSET arr2
+    mov ecx, LENGTHOF arr2
+
+l1:
+    add bx, [esi]
+    add esi, 2
+    loop l1
+    ret
+sum2 ENDP
+
+main PROC
+    call sumP
+    exit
+main ENDP
+END main
+
+===========================================
+task 4:
+INCLUDE Irvine32.inc
+.data
+    star BYTE "*", 0
+
+.code
+pattern PROC
+    mov ebx, 1
+
+l1:
+    push ecx
+    mov ecx, ebx
+
+l2:
+    mov edx, OFFSET star
+    call WriteString
+    loop l2
+
+    call Crlf
+    inc ebx
+    pop ecx
+    loop l1
+
+    ret
+pattern ENDP
+
+main PROC
+    mov ecx, 5
+    call pattern
+    exit
+main ENDP
+END main
+
+====================================
+task 5:
+INCLUDE Irvine32.inc
+.data
+    msg  BYTE "Enter a number: ", 0
+    msg2 BYTE "Sum: ", 0
+
+.code
+sumP PROC
+    mov edx, OFFSET msg
+    call WriteString
+    call ReadInt          ; read input number (n)
+    mov ecx, eax          ; store n in ecx (loop counter)
+    mov ebx, 0            ; sum = 0
+
+l1:
+    add ebx, ecx          ; sum += ecx
+    loop l1               ; decrement ecx and repeat
+
+    mov edx, OFFSET msg2
+    call WriteString
+    mov eax, ebx
+    call WriteInt
+    ret
+sumP ENDP
+
+main PROC
+    call sumP
+    exit
+main ENDP
+END main
+
+===========================================
+
+task 6:
+INCLUDE Irvine32.inc
+.data
+	msg byte "Code Review Evaluation by Ghulam Qadir", 0
+	msg1 byte "Enter score for Code Quality: ", 0
+	msg2 byte "Enter score for Documentation: ", 0
+	msg3 byte "Enter score for Testing: ", 0
+	msg4 byte "Total Review Points: ", 0
+
+.code
+review PROC
+	call crlf
+	mov edx, OFFSET msg1
+	call WriteString
+	call ReadInt
+	push eax
+	
+	mov edx, OFFSET msg2
+	call WriteString
+	call ReadInt
+	push eax
+	
+	mov edx, OFFSET msg3
+	call WriteString
+	call ReadInt
+	push eax
+
+	call sum1
+
+	mov edx, OFFSET msg4
+	call WriteString
+	call WriteInt
+	ret
+review ENDP
+
+sum1 PROC
+	pop edx
+	pop eax
+	pop ebx
+	add eax, ebx
+	pop ebx
+	add eax, ebx
+	push edx 
+
+	ret
+sum1 ENDP
+
+main PROC
+	mov edx, OFFSET msg
+	call WriteString
+	call review
+	exit
+main ENDP
+END main
+
+
+==========================
+task 7INCLUDE Irvine32.inc
+.data
+    msg   BYTE "Welcome to IEEE Xtreme - The Logic Legend", 0
+    msg1  BYTE "Enter lines of code by Ghulam Qadir: ", 0
+    msg2  BYTE "Enter lines of code by Abdullah Shaikh: ", 0
+    msg3  BYTE "Enter lines of code by Waseem Rauf: ", 0
+    msg4  BYTE "IEEE Xtreme Code Champion: ", 0
+    name1 BYTE "Ghulam Qadir", 0
+    name2 BYTE "Abdullah Shaikh", 0
+    name3 BYTE "Waseem Rauf", 0
+    h dword ?
+
+.code
+
+main PROC
+    mov edx, OFFSET msg
+    call WriteString
+    call crlf
+    call review
+    exit
+main ENDP
+
+review PROC
+    mov edx, OFFSET msg1
+    call WriteString
+    call ReadInt
+    push eax
+
+    mov edx, OFFSET msg2
+    call WriteString
+    call ReadInt
+    push eax
+
+    mov edx, OFFSET msg3
+    call WriteString
+    call ReadInt
+    push eax
+
+    mov edx, OFFSET msg4
+    call WriteString
+
+    call findChampion
+    call WriteString
+    call crlf
+    ret
+review ENDP
+
+findChampion PROC
+    pop h
+    pop eax
+    pop ebx
+    pop ecx
+
+    mov edx, OFFSET name1
+    mov esi, ecx
+
+    cmp ebx, esi
+    jle skipA
+    mov esi, ebx
+    mov edx, OFFSET name2
+skipA:
+    cmp eax, esi
+    jle skipW
+    mov esi, eax
+    mov edx, OFFSET name3
+skipW:
+    push h
+    ret
+findChampion ENDP
+
+END main

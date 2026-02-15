@@ -1,0 +1,32 @@
+INCLUDE Irvine32.inc
+.data
+    assembly byte "ASSEMBLY", 0
+    space byte " ", 0
+
+.code
+main PROC
+    mov esi, 0
+    mov ecx, LENGTHOF assembly
+l1:
+    mov eax, ecx
+    mov ecx, esi
+
+l2:
+    cmp ecx, 0
+    jz wordP
+    mov edx, OFFSET space
+    call WriteString
+    loop l2
+
+wordP:
+    mov edx, OFFSET assembly
+    add edx, esi
+    call WriteString
+
+    mov ecx, eax
+    inc esi
+    call Crlf
+    loop l1
+    exit
+main ENDP
+END main

@@ -1,0 +1,229 @@
+INCLUDE Irvine32.inc
+
+task1:
+
+.data
+	str1 byte "127&j~3#^&*#*#45^", 0
+.code
+main PROC
+
+	mov edi, offset str1
+	mov al, '#'
+	mov ecx, lengthof str1
+	call Scan_String
+	call WriteInt
+
+	exit
+main ENDP
+
+Scan_String PROC
+	enter 0, 0
+
+	cld
+	repne scasb
+	jnz NotFound
+	dec edi
+	mov eax, edi
+	sub eax, offset str1
+
+	leave
+	ret
+
+NotFound:
+	mov eax, -1
+
+
+	leave
+	ret
+Scan_String ENDP
+END main
+
+==================================
+task 2:
+INCLUDE Irvine32.inc
+.data
+    str1 byte "127&j~3#^&*#*#45^", 0
+
+.code
+main PROC
+
+    push OFFSET str1       
+    push '#'              
+    push LENGTHOF str1    
+
+    call Scan_String
+    call WriteInt         
+
+    exit
+main ENDP
+
+Scan_String PROC 
+    enter 0,0
+
+    mov edi, [ebp+16]
+    mov al,  [ebp+12]
+    mov ecx, [ebp+8]
+
+    cld
+    repne scasb
+    jnz NotFound
+
+    dec edi
+    mov eax, edi
+    sub eax, [ebp+16]
+
+    leave
+    ret 12
+
+NotFound:
+    mov eax, -1
+    leave
+    ret 12
+
+Scan_String ENDP
+END main
+
+=====================================
+task 3:
+INCLUDE Irvine32.inc
+.data
+    str1 byte "hello", 0
+    str2 byte "hello world", 0
+
+    msg1 BYTE "str1 is smaller",0dh,0ah,0
+    msg2 BYTE "str1 is not smaller",0dh,0ah,0
+    msg3 BYTE "strings are equal", 0
+
+.code
+main PROC
+
+    push OFFSET str1              
+    push OFFSET str2  
+    push lengthof str2
+
+    call IsCompare
+    call WriteString        
+
+    exit
+main ENDP
+
+IsCompare PROC 
+    enter 0,0
+
+    mov edi, [ebp+16]
+    mov esi,  [ebp+12]
+    mov ecx, [ebp+8]
+
+    cld
+    repe cmpsb
+    ja smaller
+    je equal
+
+    mov edx, OFFSET msg2
+    leave
+    ret 12
+
+equal:
+     mov edx, OFFSET msg3
+
+    leave
+    ret 12
+
+smaller:
+    mov edx, OFFSET msg1
+    leave
+    ret 12
+
+IsCompare ENDP
+END main
+
+==============================
+task 4:
+INCLUDE Irvine32.inc
+.data
+    str2 byte "hello world", 0
+    str1 byte 20 DUP (0)
+
+.code
+main PROC
+           
+    PUSH OFFSET str1
+    push OFFSET str2  
+    push lengthof str2
+
+    call Str_Reverse
+    mov edx, OFFSET str1
+    call WriteString
+   
+    exit
+main ENDP
+
+Str_Reverse PROC 
+    enter 0,0
+
+    mov edi, [ebp+16]
+    mov esi,  [ebp+12]
+    mov ecx, [ebp+8]
+    dec ecx
+
+L1:
+    mov al, byte PTR [esi]
+    movzx eax, al
+    push eax
+    inc esi
+    loop L1
+
+    mov ecx, [ebp+8]
+    dec ecx
+
+L2:
+    pop eax
+    mov [edi], al
+    inc edi
+    loop L2
+
+    mov byte ptr [edi], 0 
+
+    leave
+    ret 12
+
+Str_Reverse ENDP
+END main
+
+======================================
+task 5:
+INCLUDE Irvine32.inc
+.data
+    target byte "AAEBDCFBBC", 0
+    freqTable dword 256 DUP (0)
+
+.code
+
+Get_Frequencies PROC pTarget: DWORD, pTable: DWORD
+    enter 0,0
+
+    mov ecx, lengthof target
+    dec ecx
+    mov esi, pTarget
+    mov edi, pTable
+
+L1:
+    mov al, [esi]
+    movzx eax, al
+    inc dword ptr [edi + eax]
+
+    inc esi
+    loop L1
+
+    leave
+    ret
+Get_Frequencies ENDP
+
+main PROC
+
+    INVOKE Get_Frequencies, ADDR target, ADDR freqTable
+    
+    exit
+main ENDP
+
+END main

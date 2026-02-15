@@ -1,0 +1,386 @@
+task 1:
+
+INCLUDE Irvine32.inc
+
+.data
+msgBefore BYTE "Before ROL (AL = 8Fh):", 0
+msgAfter  BYTE "After ROL:", 0
+msgLine   BYTE "--------------------------------------------", 0
+
+.code
+main PROC
+    mov eax, 0
+    mov al, 10001111b           
+
+    mov edx, OFFSET msgBefore
+    call WriteString
+    call Crlf
+    call WriteHex          
+
+    ROL al, 1                 
+
+    mov edx, OFFSET msgAfter
+    call Crlf
+    call WriteString
+    call Crlf
+    call WriteHex           
+
+    call Crlf
+    mov edx, OFFSET msgLine
+    call WriteString
+    call Crlf
+
+    exit
+main ENDP
+END main
+
+=============================
+task 2:
+INCLUDE Irvine32.inc
+.data
+msgBefore BYTE "Before (AL = 22):", 0
+msgAfter  BYTE "After SHL by 3 bits:", 0
+msgAfter2  BYTE "After SHR by 2 bits:", 0
+
+.code
+main PROC
+    mov eax, 0
+    mov al, 22         
+
+    mov edx, OFFSET msgBefore
+    call WriteString
+    call Crlf
+    call WriteBin
+    call crlf
+    call WriteInt          
+
+    SHL al, 3                 
+
+    mov edx, OFFSET msgAfter
+    call Crlf
+    call WriteString
+    call Crlf
+    call WriteBin
+    call crlf
+    call WriteInt     
+    
+    SHR al, 2              
+
+    mov edx, OFFSET msgAfter2
+    call Crlf
+    call WriteString
+    call Crlf
+    call WriteBin
+    call crlf
+    call WriteInt 
+    call crlf
+    exit
+main ENDP
+END main
+
+=========================
+task 3:
+INCLUDE Irvine32.inc
+.data
+msgBefore BYTE "Before (AL = 12):", 0
+msgAfter  BYTE "After rotation:", 0
+msg       BYTE "Enter number of rotations: ", 0
+
+.code
+main PROC
+	mov ebx, 0
+	mov bl, 00101111b
+
+	mov edx, OFFSET msg
+	call WriteString
+	call ReadInt
+	mov cl, al
+
+	mov edx, OFFSET msgBefore
+	call WriteString
+	call Crlf
+
+	mov al, bl
+	call WriteBin
+
+	ROR bl, cl
+
+	mov edx, OFFSET msgAfter
+	call Crlf
+	call WriteString
+	call Crlf
+	mov al, bl
+	call WriteBin
+
+	exit
+main ENDP
+END main
+
+========================================
+
+task 4:
+INCLUDE Irvine32.inc
+
+.data
+msgBefore BYTE "Before (AL = 10):", 0
+msgAfter  BYTE "After multiplication by 4:", 0
+msgLine   BYTE "--------------------------------------------", 0
+
+.code
+main PROC
+    mov eax, 0
+    mov al, 10b        
+
+    mov edx, OFFSET msgBefore
+    call WriteString
+    call Crlf
+    call WriteInt        
+
+    SHL al, 2                 
+
+    mov edx, OFFSET msgAfter
+    call Crlf
+    call WriteString
+    call Crlf
+    call WriteInt          
+
+    call Crlf
+    mov edx, OFFSET msgLine
+    call WriteString
+    call Crlf
+
+    exit
+main ENDP
+END main
+
+================================
+
+task 5
+INCLUDE Irvine32.inc
+
+.data
+msgBefore BYTE "Before (AL = 10):", 0
+msgAfter  BYTE "After multiplication by 4:", 0
+msgLine   BYTE "------------------------------------------", 0
+
+.code
+main PROC
+	mov eax, 0
+	mov al, 10b
+
+	mov edx, OFFSET msgBefore
+	call WriteString
+	call Crlf
+	call WriteInt
+
+	SHL al, 2
+
+	mov edx, OFFSET msgAfter
+	call Crlf
+	call WriteString
+	call Crlf
+	call WriteInt
+
+	call Crlf
+	mov edx, OFFSET msgLine
+	call WriteString
+	call Crlf
+
+	exit
+main ENDP
+END main
+
+=================================================
+task 6
+INCLUDE Irvine32.inc
+.data
+    msg byte "20 * 10: ", 0
+
+.code
+main PROC
+    mov eax, 20
+
+    mov edx, OFFSET msg
+    call WriteString
+    call crlf
+    call mult
+    exit
+main ENDP
+
+mult PROC
+    mov ecx, eax
+    shl eax, 1
+    shl ecx, 3
+    add eax, ecx
+
+    call WriteDec
+    call crlf
+    ret
+mult ENDP
+
+END main
+========================================
+task 7
+INCLUDE Irvine32.inc
+.data
+    msg byte "20 + 33: ", 0
+
+.code
+main PROC
+    mov ax, 20
+    mov bx, 33
+    add ax, bx
+    movzx eax, ax
+    mov edx, OFFSET msg
+    call WriteString
+    call WriteDec
+    call crlf
+    exit
+main ENDP
+
+
+END main
+
+=====================================
+task 8
+INCLUDE Irvine32.inc
+.data
+    msg byte "120 - (-33): ", 0
+
+.code
+main PROC
+    mov eax, 120
+    mov ebx, -33
+    sub eax, ebx
+    mov edx, OFFSET msg
+    call WriteString
+    call WriteInt
+    call crlf
+    exit
+main ENDP
+
+
+END main
+
+=======================================
+task 9
+INCLUDE Irvine32.inc
+
+.data
+    num1Low  DWORD 512345A1h
+    num1High DWORD 04545ADFh
+    num2Low  DWORD 0F456ADCFh
+    num2High DWORD 077777B0h
+    msg BYTE "04545ADF512345A1h + 077777B00F456ADCFh = ", 0
+
+.code
+main PROC
+    mov ecx, num1Low
+    mov edx, num1High
+    mov ebx, num2Low
+    mov eax, num2High
+    call ExtendedAdd
+
+    mov edx, OFFSET msg
+    call WriteString
+    call WriteHex
+    mov eax, ecx
+    call WriteHex
+    call Crlf
+    exit
+main ENDP
+
+ExtendedAdd PROC
+    add ecx, ebx
+    adc eax, edx
+    ret
+ExtendedAdd ENDP
+
+END main
+
+==========================================
+task 10
+INCLUDE Irvine32.inc
+.data
+    msg byte "20 * 21: ", 0
+
+.code
+main PROC
+    mov ax, 20
+    mov bx, 30
+
+    mov edx, OFFSET msg
+    call WriteString
+    call crlf
+    call mult
+    exit
+main ENDP
+
+mult PROC
+    mov ecx, eax
+    mov ebx, eax
+    shl ebx, 2
+    shl ecx, 4
+    add eax, eax
+    add eax, ecx
+    add eax, ebx
+
+    call WriteDec
+    call crlf
+    ret
+mult ENDP
+
+END main
+
+============================================
+task 11
+INCLUDE Irvine32.inc
+
+.data
+    time     WORD 1011010010100110b   
+    bMinutes BYTE ?
+    msg      BYTE "Minutes: ", 0
+
+.code
+main PROC
+    mov ax, time
+    shr ax, 5         
+    and ax, 3Fh        
+    mov bMinutes, al
+
+    mov edx, OFFSET msg
+    call WriteString
+    movzx eax, bMinutes
+    call WriteDec
+    call Crlf
+
+    exit
+main ENDP
+END main
+
+============================================
+task 12
+INCLUDE Irvine32.inc
+.data
+	val1 SDWORD 60
+	val2 SDWORD 10
+	val3 SDWORD 2
+	d sdword ?
+.code
+	main PROC
+	mov eax, val2
+	cdq
+	idiv val3
+	mov d, eax
+
+	mov eax, val1
+	cdq
+	idiv val2
+	imul d
+
+	mov val1, eax
+	call WriteInt
+
+	exit
+main ENDP
+end Main
